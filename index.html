@@ -136,6 +136,87 @@
           <span class="pad-instrument">jing</span>
         </button>
       </div>
+
+      <div
+        class="recorder"
+        id="recorder"
+        role="group"
+        aria-label="Recording controls"
+      >
+        <div class="recorder-info">
+          <span class="record-dot" aria-hidden="true"></span>
+          <span class="record-time" id="record-time">0:00</span>
+          <span
+            class="record-status"
+            id="record-status"
+            role="status"
+            aria-live="polite"
+          ></span>
+        </div>
+        <div class="recorder-actions">
+          <button
+            class="rec-btn rec-btn-record"
+            id="record-btn"
+            type="button"
+            aria-label="Record"
+            aria-pressed="false"
+          >
+            <span class="rec-glyph" aria-hidden="true">●</span>
+            <span class="rec-label">Record</span>
+          </button>
+          <button
+            class="rec-btn"
+            id="play-btn"
+            type="button"
+            aria-label="Play recording"
+            aria-pressed="false"
+            disabled
+          >
+            <span class="rec-glyph" aria-hidden="true">▶</span>
+            <span class="rec-label">Play</span>
+          </button>
+          <button
+            class="rec-btn"
+            id="download-btn"
+            type="button"
+            aria-label="Download recording"
+            disabled
+          >
+            <span class="rec-glyph" aria-hidden="true">⬇</span>
+            <span class="rec-label">Download</span>
+          </button>
+          <button
+            class="rec-btn"
+            id="share-btn"
+            type="button"
+            aria-label="Share recording"
+            disabled
+          >
+            <span class="rec-glyph" aria-hidden="true">↗</span>
+            <span class="rec-label">Share</span>
+          </button>
+          <button
+            class="rec-btn"
+            id="link-btn"
+            type="button"
+            aria-label="Copy link to this drum pad"
+          >
+            <span class="rec-glyph" aria-hidden="true">⧉</span>
+            <span class="rec-label">Link</span>
+          </button>
+          <button
+            class="rec-btn rec-btn-clear"
+            id="clear-btn"
+            type="button"
+            aria-label="Discard recording"
+            disabled
+          >
+            <span class="rec-glyph" aria-hidden="true">✕</span>
+            <span class="rec-label">Clear</span>
+          </button>
+        </div>
+        <audio id="recording-playback" hidden></audio>
+      </div>
     </div>
 
     <audio id="jing1" src="./audios/audios_jing-1.mp3" preload="auto"></audio>

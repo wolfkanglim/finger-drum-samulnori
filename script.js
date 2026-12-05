@@ -40,6 +40,10 @@ trebEQ.connect(gainNode);
 gainNode.connect(analyser);
 analyser.connect(audioCtx.destination);
 
+//Parallel tap for recording so the recorder captures what you hear
+const recordingDestination = audioCtx.createMediaStreamDestination();
+analyser.connect(recordingDestination);
+
 //Sliders (registered once)
 function setAudioParam(param, value) {
     param.setTargetAtTime(value, audioCtx.currentTime, 0.01);
@@ -303,6 +307,446 @@ function startRendering() {
         animationId = requestAnimationFrame(renderLoop);
     }
 }
+
+/////Recorder/////
+const recorder = document.getElementById('recorder');
+const recordBtn = document.getElementById('record-btn');
+const playBtn = document.getElementById('play-btn');
+const downloadBtn = document.getElementById('download-btn');
+const shareBtn = document.getElementById('share-btn');
+const linkBtn = document.getElementById('link-btn');
+const clearBtn = document.getElementById('clear-btn');
+const recordTime = document.getElementById('record-time');
+const recordStatus = document.getElementById('record-status');
+const recordingPlayback = document.getElementById('recording-playback');
+
+const MAX_RECORD_MS = 5 * 60 * 1000;
+const recorderSupported =
+    typeof MediaRecorder !== 'undefined' &&
+    typeof audioCtx.createMediaStreamDestination === 'function';
+
+let mediaRecorder = null;
+let recordingBlob = null;
+let recordingUrl = null;
+let recordedDurationMs = 0;
+let recordStartTime = 0;
+let recordTimerId = null;
+let isRecording = false;
+let isStartingRecording = false;
+let recordingSession = 0;
+let playbackSource = null;
+let statusToken = 0;
+
+function setStatus(message, persistent) {
+    recordStatus.textContent = message || '';
+    const token = ++statusToken;
+    if (message && !persistent) {
+        window.setTimeout(() => {
+            if (token === statusToken) {
+                recordStatus.textContent = '';
+            }
+        }, 3200);
+    }
+}
+
+function formatTime(ms) {
+    const totalSeconds = Math.max(0, Math.floor(ms / 1000));
+    const minutes = Math.floor(totalSeconds / 60);
+    const seconds = totalSeconds % 60;
+    return minutes + ':' + String(seconds).padStart(2, '0');
+}
+
+function pickMimeType() {
+    if (
+        typeof MediaRecorder === 'undefined' ||
+        typeof MediaRecorder.isTypeSupported !== 'function'
+    ) {
+        return '';
+    }
+    const candidates = [
+        'audio/webm;codecs=opus',
+        'audio/webm',
+        'audio/ogg;codecs=opus',
+        'audio/ogg',
+        'audio/mp4',
+    ];
+    return candidates.find((type) => MediaRecorder.isTypeSupported(type)) || '';
+}
+
+function extensionForMime(type) {
+    if (!type) {
+        return 'webm';
+    }
+    if (type.indexOf('mp4') !== -1) {
+        return 'm4a';
+    }
+    if (type.indexOf('ogg') !== -1) {
+        return 'ogg';
+    }
+    return 'webm';
+}
+
+function recordingFileName() {
+    const now = new Date();
+    const pad = (value) => String(value).padStart(2, '0');
+    return (
+        'samulnori-' +
+        now.getFullYear() +
+        pad(now.getMonth() + 1) +
+        pad(now.getDate()) +
+        '-' +
+        pad(now.getHours()) +
+        pad(now.getMinutes()) +
+        pad(now.getSeconds())
+    );
+}
+
+function updateRecorderUI() {
+    const hasRecording = Boolean(recordingBlob);
+    const isPlaying = hasRecording && !recordingPlayback.paused && !recordingPlayback.ended;
+
+    recordBtn.disabled = !recorderSupported;
+    playBtn.disabled = !hasRecording || isRecording;
+    downloadBtn.disabled = !hasRecording || isRecording;
+    shareBtn.disabled = !hasRecording || isRecording;
+    clearBtn.disabled = !hasRecording || isRecording;
+    linkBtn.disabled = false;
+
+    recordBtn.setAttribute('aria-pressed', String(isRecording));
+    recordBtn.setAttribute('aria-label', isRecording ? 'Stop recording' : 'Start recording');
+    recordBtn.querySelector('.rec-glyph').textContent = isRecording ? '■' : '●';
+    recordBtn.querySelector('.rec-label').textContent = isRecording ? 'Stop' : 'Record';
+
+    playBtn.setAttribute('aria-pressed', String(isPlaying));
+    playBtn.setAttribute('aria-label', isPlaying ? 'Pause recording' : 'Play recording');
+    playBtn.querySelector('.rec-glyph').textContent = isPlaying ? '❚❚' : '▶';
+    playBtn.querySelector('.rec-label').textContent = isPlaying ? 'Pause' : 'Play';
+
+    recorder.classList.toggle('recording', isRecording);
+}
+
+function clearExistingRecording() {
+    if (recordingUrl) {
+        URL.revokeObjectURL(recordingUrl);
+        recordingUrl = null;
+    }
+    recordingBlob = null;
+    recordedDurationMs = 0;
+    if (recordingPlayback.getAttribute('src')) {
+        recordingPlayback.pause();
+        recordingPlayback.removeAttribute('src');
+        recordingPlayback.load();
+    }
+    recordTime.textContent = '0:00';
+}
+
+function stopRecording() {
+    if (!isRecording) {
+        return;
+    }
+    isRecording = false;
+    recordedDurationMs = performance.now() - recordStartTime;
+    recordTime.textContent = formatTime(recordedDurationMs);
+    if (recordTimerId !== null) {
+        clearInterval(recordTimerId);
+        recordTimerId = null;
+    }
+    updateRecorderUI();
+    setStatus('Processing…', true);
+
+    const activeRecorder = mediaRecorder;
+    if (activeRecorder && activeRecorder.state !== 'inactive') {
+        try {
+            activeRecorder.stop();
+        } catch (error) {
+            mediaRecorder = null;
+            setStatus('Recording failed');
+            updateRecorderUI();
+        }
+    } else {
+        updateRecorderUI();
+    }
+}
+
+async function startRecording() {
+    if (!recorderSupported || isRecording || isStartingRecording) {
+        return;
+    }
+    isStartingRecording = true;
+
+    unlockAudio();
+    try {
+        if (audioCtx.state !== 'running') {
+            await audioCtx.resume();
+        }
+    } catch (error) {
+        //Keep going; the recorder may still work.
+    }
+
+    if (!recordingPlayback.paused) {
+        recordingPlayback.pause();
+    }
+    clearExistingRecording();
+
+    const mimeType = pickMimeType();
+    let newRecorder;
+    try {
+        newRecorder = new MediaRecorder(
+            recordingDestination.stream,
+            mimeType ? { mimeType: mimeType } : undefined
+        );
+    } catch (error) {
+        try {
+            newRecorder = new MediaRecorder(recordingDestination.stream);
+        } catch (fallbackError) {
+            isStartingRecording = false;
+            setStatus('Recording is not available');
+            return;
+        }
+    }
+
+    mediaRecorder = newRecorder;
+    const chunks = [];
+    const session = ++recordingSession;
+
+    newRecorder.addEventListener('dataavailable', (event) => {
+        if (event.data && event.data.size > 0) {
+            chunks.push(event.data);
+        }
+    });
+
+    newRecorder.addEventListener('error', () => {
+        if (session !== recordingSession) {
+            return;
+        }
+        isRecording = false;
+        if (recordTimerId !== null) {
+            clearInterval(recordTimerId);
+            recordTimerId = null;
+        }
+        if (mediaRecorder === newRecorder) {
+            mediaRecorder = null;
+        }
+        updateRecorderUI();
+        setStatus('Recording failed');
+    });
+
+    newRecorder.addEventListener('stop', () => {
+        if (session !== recordingSession) {
+            return;
+        }
+        const blob = new Blob(chunks, {
+            type: newRecorder.mimeType || mimeType || 'audio/webm',
+        });
+        if (mediaRecorder === newRecorder) {
+            mediaRecorder = null;
+        }
+
+        if (blob.size === 0) {
+            updateRecorderUI();
+            setStatus('Nothing was recorded');
+            return;
+        }
+
+        if (recordingUrl) {
+            URL.revokeObjectURL(recordingUrl);
+        }
+        recordingBlob = blob;
+        recordingUrl = URL.createObjectURL(blob);
+        recordingPlayback.src = recordingUrl;
+        recordingPlayback.load();
+
+        recordTime.textContent = formatTime(recordedDurationMs);
+        updateRecorderUI();
+        setStatus('Recording ready');
+    });
+
+    try {
+        newRecorder.start();
+    } catch (error) {
+        mediaRecorder = null;
+        isStartingRecording = false;
+        setStatus('Recording is not available');
+        return;
+    }
+
+    isRecording = true;
+    isStartingRecording = false;
+    recordStartTime = performance.now();
+    recordedDurationMs = 0;
+    recordTime.textContent = '0:00';
+    recordTimerId = window.setInterval(() => {
+        if (!isRecording) {
+            return;
+        }
+        const elapsed = performance.now() - recordStartTime;
+        recordedDurationMs = elapsed;
+        recordTime.textContent = formatTime(elapsed);
+        if (elapsed >= MAX_RECORD_MS) {
+            stopRecording();
+            setStatus('Reached the 5 minute limit');
+        }
+    }, 200);
+
+    updateRecorderUI();
+    setStatus('Recording…', true);
+}
+
+function ensurePlaybackSource() {
+    if (!playbackSource) {
+        playbackSource = audioCtx.createMediaElementSource(recordingPlayback);
+        playbackSource.connect(bassEQ);
+    }
+    return playbackSource;
+}
+
+async function copyText(text) {
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+        try {
+            await navigator.clipboard.writeText(text);
+            return true;
+        } catch (error) {
+            //Fall through to the legacy path.
+        }
+    }
+    try {
+        const textarea = document.createElement('textarea');
+        textarea.value = text;
+        textarea.setAttribute('readonly', '');
+        textarea.style.position = 'fixed';
+        textarea.style.top = '-1000px';
+        document.body.appendChild(textarea);
+        textarea.select();
+        const copied = document.execCommand('copy');
+        textarea.remove();
+        return copied;
+    } catch (error) {
+        return false;
+    }
+}
+
+async function copyAppLink() {
+    const copied = await copyText(window.location.href);
+    setStatus(copied ? 'Link copied' : 'Could not copy link');
+}
+
+async function shareRecording() {
+    if (!recordingBlob) {
+        return;
+    }
+
+    const extension = extensionForMime(recordingBlob.type);
+    const fileName = recordingFileName() + '.' + extension;
+    const file =
+        typeof File === 'function'
+            ? new File([recordingBlob], fileName, {
+                  type: recordingBlob.type || 'audio/webm',
+              })
+            : null;
+
+    if (file && navigator.canShare && navigator.share) {
+        let canShareFile = false;
+        try {
+            canShareFile = navigator.canShare({ files: [file] });
+        } catch (error) {
+            canShareFile = false;
+        }
+
+        if (canShareFile) {
+            try {
+                await navigator.share({
+                    files: [file],
+                    title: 'Samulnori Drum Pad',
+                    text: 'A beat I made with the Samulnori drum pad',
+                });
+                setStatus('Shared');
+                return;
+            } catch (error) {
+                if (error && error.name === 'AbortError') {
+                    return;
+                }
+            }
+        }
+    }
+
+    //File sharing is not available: keep the audio local and share the page.
+    const copied = await copyText(window.location.href);
+    setStatus(
+        copied ? 'Audio is local — app link copied' : 'Download the audio to share it'
+    );
+}
+
+recordBtn.addEventListener('click', () => {
+    if (isRecording) {
+        stopRecording();
+    } else {
+        startRecording();
+    }
+});
+
+playBtn.addEventListener('click', () => {
+    if (!recordingUrl) {
+        return;
+    }
+    unlockAudio();
+    ensurePlaybackSource();
+
+    if (!recordingPlayback.paused) {
+        recordingPlayback.pause();
+        return;
+    }
+
+    if (
+        recordingPlayback.ended ||
+        (Number.isFinite(recordingPlayback.duration) &&
+            recordingPlayback.currentTime >= recordingPlayback.duration)
+    ) {
+        recordingPlayback.currentTime = 0;
+    }
+
+    const playPromise = recordingPlayback.play();
+    if (playPromise && typeof playPromise.catch === 'function') {
+        playPromise.catch(() => setStatus('Playback was blocked'));
+    }
+    startRendering();
+});
+
+downloadBtn.addEventListener('click', () => {
+    if (!recordingBlob) {
+        return;
+    }
+    const extension = extensionForMime(recordingBlob.type);
+    const link = document.createElement('a');
+    link.href = recordingUrl;
+    link.download = recordingFileName() + '.' + extension;
+    document.body.appendChild(link);
+    link.click();
+    link.remove();
+    setStatus('Downloaded');
+});
+
+shareBtn.addEventListener('click', shareRecording);
+linkBtn.addEventListener('click', copyAppLink);
+
+clearBtn.addEventListener('click', () => {
+    clearExistingRecording();
+    updateRecorderUI();
+    setStatus('Recording discarded');
+});
+
+recordingPlayback.addEventListener('play', () => {
+    updateRecorderUI();
+    startRendering();
+});
+recordingPlayback.addEventListener('pause', updateRecorderUI);
+recordingPlayback.addEventListener('ended', updateRecorderUI);
+
+if (!recorderSupported) {
+    recordBtn.disabled = true;
+    setStatus('Recording is not supported here', true);
+}
+
+updateRecorderUI();
 
 /////init/////
 resizeCanvas();

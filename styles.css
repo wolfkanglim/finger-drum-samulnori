@@ -17,6 +17,7 @@ html {
 body {
   height: 100vh;
   height: 100dvh;
+  padding-bottom: env(safe-area-inset-bottom, 0px);
   background-color: #fff;
   display: flex;
   flex-direction: column;
@@ -66,7 +67,7 @@ img {
   border-radius: 5px;
   display: grid;
   grid-template-columns: repeat(4, 1fr);
-  grid-template-rows: auto minmax(0, 1fr);
+  grid-template-rows: auto minmax(0, 1fr) auto;
 }
 
 .controls {
@@ -142,6 +143,12 @@ input[type="range"] {
   pointer-events: none;
 }
 
+.pad .pad-name,
+.pad .pad-instrument {
+  line-height: 1;
+  text-align: center;
+}
+
 @media (hover: hover) {
   .pad:hover {
     border-color: var(--brand-gold-light);
@@ -159,10 +166,143 @@ input[type="range"] {
   border-color: #333;
 }
 
+/* recorder bar */
+.recorder {
+  grid-column: 1 / -1;
+  grid-row: 3;
+  margin: 0 5px 5px;
+  padding: 5px 10px 6px;
+  color: #fff;
+  background-color: var(--brand-dark);
+  border: 2px solid #ddd222;
+  border-radius: 5px;
+  display: grid;
+  gap: 4px;
+}
+
+.recorder-info {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 14px;
+}
+
+.record-dot {
+  flex: 0 0 auto;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background-color: #8a8a8a;
+}
+
+.recorder.recording .record-dot {
+  background-color: #ff3b30;
+  animation: record-pulse 1s ease-in-out infinite;
+}
+
+@keyframes record-pulse {
+  50% {
+    opacity: 0.2;
+  }
+}
+
+.record-time {
+  flex: 0 0 auto;
+  font-size: 0.72rem;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: 0.04em;
+}
+
+.record-status {
+  min-width: 0;
+  overflow: hidden;
+  font-size: 0.62rem;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  opacity: 0.8;
+}
+
+.recorder-actions {
+  display: grid;
+  grid-template-columns: repeat(6, 1fr);
+  gap: 4px;
+}
+
+.rec-btn {
+  appearance: none;
+  -webkit-appearance: none;
+  font: inherit;
+  min-width: 0;
+  padding: 4px 2px;
+  color: #fff;
+  background-color: #1c1c1c;
+  border: 2px solid #555;
+  border-radius: 6px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 1px;
+  cursor: pointer;
+  user-select: none;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.rec-btn .rec-glyph {
+  font-size: 0.72rem;
+  line-height: 1;
+}
+
+.rec-btn .rec-label {
+  font-size: 0.5rem;
+  letter-spacing: 0.02em;
+}
+
+.rec-btn:focus-visible {
+  outline: 2px solid var(--brand-gold-light);
+  outline-offset: 1px;
+}
+
+.rec-btn:disabled {
+  cursor: not-allowed;
+  opacity: 0.38;
+}
+
+@media (hover: hover) {
+  .rec-btn:hover:not(:disabled) {
+    border-color: var(--brand-gold);
+  }
+}
+
+.rec-btn-record {
+  border-color: #b3261e;
+}
+
+.recorder.recording .rec-btn-record {
+  background-color: #b3261e;
+  border-color: #ff6b60;
+}
+
 /* responsive */
 @media (max-width: 360px) {
   .controls {
     padding: 0 8px;
+  }
+
+  .recorder {
+    margin: 0 3px 3px;
+    padding: 4px 6px 5px;
+  }
+
+  .recorder-actions {
+    gap: 3px;
+  }
+
+  .rec-btn .rec-label {
+    display: none;
+  }
+
+  .rec-btn .rec-glyph {
+    font-size: 0.85rem;
   }
 
   .pads {
@@ -186,9 +326,26 @@ input[type="range"] {
     font-size: 0.7rem;
   }
 
+  .recorder {
+    padding: 3px 8px 4px;
+    gap: 2px;
+  }
+
+  .record-time {
+    font-size: 0.65rem;
+  }
+
+  .rec-btn {
+    padding: 3px 2px;
+  }
+
   .pad img {
     width: 22px;
     height: 22px;
+  }
+
+  .pad .pad-instrument {
+    display: none;
   }
 
   .pad .pad-name,
@@ -198,6 +355,18 @@ input[type="range"] {
 }
 
 @media (max-height: 400px) {
+  .recorder-info {
+    display: none;
+  }
+
+  .rec-btn .rec-label {
+    display: none;
+  }
+
+  .rec-btn .rec-glyph {
+    font-size: 0.8rem;
+  }
+
   .pad img {
     width: 18px;
     height: 18px;

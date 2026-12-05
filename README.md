@@ -17,6 +17,13 @@ https://wolfkanglim.github.io/finger-drum-samulnori/
 This is a static page with no build step. Open `index.html` in a browser, or serve
 the folder locally (for example `npx serve .` or `python -m http.server`).
 
+### Recording
+The bar at the bottom records what you play, up to 5 minutes. Use **Record** to
+start and stop, **Play/Pause** to preview, **Download** to save the audio file,
+**Share** to send the audio through the system share sheet (or copy the app link
+when file sharing is unavailable) and **Link** to copy the app URL. Recordings
+stay in your browser and are discarded with **Clear** or when the page is closed.
+
 ### I'm working on version 2.
 - Responsive web design for mobile
 - Nice pastel tone colour
