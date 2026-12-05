@@ -13,6 +13,10 @@ version 2 will be better, I hope.
 
 https://wolfkanglim.github.io/finger-drum-samulnori/
 
+### Run locally
+This is a static page with no build step. Open `index.html` in a browser, or serve
+the folder locally (for example `npx serve .` or `python -m http.server`).
+
 ### I'm working on version 2.
 - Responsive web design for mobile
 - Nice pastel tone colour

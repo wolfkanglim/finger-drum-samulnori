@@ -1,201 +1,308 @@
-const audioCtx = new AudioContext();
-unlockAudioContext(audioCtx);
+/////Audio setup (built once)/////
+const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+const audioCtx = new AudioContextClass();
 
 const canvas = document.getElementById('canvas');
 const ctx = canvas.getContext('2d');
-const volume = document.getElementById('volume');
-const bass = document.getElementById('bass');
-const mid = document.getElementById('mid');
-const treb = document.getElementById('treb');
+const volumeSlider = document.getElementById('volume');
+const bassSlider = document.getElementById('bass');
+const midSlider = document.getElementById('mid');
+const trebSlider = document.getElementById('treb');
 
-let audioSource;
-let analyser;
-const gainNode = new GainNode(audioCtx, {gain:volume.value});
-const bassEQ = new BiquadFilterNode(audioCtx, {
-    type: "lowshelf",
-    frequency: 1000,
-    gain: bass.value
-})
-const midEQ = new BiquadFilterNode(audioCtx, {
-    type: "peaking",
-    Q: Math.SQRT1_2,
-    frequency: 1500,
-    gain: mid.value
-})
-const trebEQ = new BiquadFilterNode(audioCtx, {
-    type: "highshelf",
-    frequency: 3000,
-    gain: treb.value
-})
+//Master chain: source -> bass -> mid -> treb -> gain -> analyser -> speakers
+const gainNode = audioCtx.createGain();
+gainNode.gain.value = Number(volumeSlider.value);
 
-///to fix unlock
-function unlockAudioContext(audioCtx) {
-  if (audioCtx.state !== 'suspended') return;
-  const b = document.body;
-  const events = ['touchstart','touchend', 'mousedown','keydown'];
-  events.forEach(e => b.addEventListener(e, unlock, false));
-  function unlock() { audioCtx.resume().then(clean); }
-  function clean() { events.forEach(e => b.removeEventListener(e, unlock)); }
+const bassEQ = audioCtx.createBiquadFilter();
+bassEQ.type = 'lowshelf';
+bassEQ.frequency.value = 1000;
+bassEQ.gain.value = Number(bassSlider.value);
+
+const midEQ = audioCtx.createBiquadFilter();
+midEQ.type = 'peaking';
+midEQ.Q.value = Math.SQRT1_2;
+midEQ.frequency.value = 1500;
+midEQ.gain.value = Number(midSlider.value);
+
+const trebEQ = audioCtx.createBiquadFilter();
+trebEQ.type = 'highshelf';
+trebEQ.frequency.value = 3000;
+trebEQ.gain.value = Number(trebSlider.value);
+
+const analyser = audioCtx.createAnalyser();
+analyser.fftSize = 256;
+const bufferLength = analyser.frequencyBinCount;
+const frequencyData = new Uint8Array(bufferLength);
+
+bassEQ.connect(midEQ);
+midEQ.connect(trebEQ);
+trebEQ.connect(gainNode);
+gainNode.connect(analyser);
+analyser.connect(audioCtx.destination);
+
+//Sliders (registered once)
+function setAudioParam(param, value) {
+    param.setTargetAtTime(value, audioCtx.currentTime, 0.01);
 }
 
-/////Images and Texts/////
-function drawImages(){
-    const imgSamulnori = document.getElementById('img-samulnori');
-    ctx.drawImage(imgSamulnori, canvas.width - 85, 21, 84, canvas.height - 12);
-    const img3taeguk = document.getElementById('img-3taeguk');
-    ctx.drawImage(img3taeguk, canvas.width /2 -10, canvas.height /2 -15, 20, 30);
-    ctx.fillStyle = 'white';
-    ctx.font = '26px Arial';
-    ctx.fillText('사물놀이', 8, 70);
-    ctx.font = '14px Arial';
-    ctx.fillText('Korean Traditional Percussion Instruments', 5, 12);
-      ctx.font = '10px Arial';
-    ctx.fillText('WONDROUS EAST  2022  WolfkangLim', 15, canvas.height -2);
+volumeSlider.addEventListener('input', (e) => {
+    setAudioParam(gainNode.gain, Number(e.target.value));
+});
+
+bassSlider.addEventListener('input', (e) => {
+    setAudioParam(bassEQ.gain, Number(e.target.value));
+});
+
+midSlider.addEventListener('input', (e) => {
+    setAudioParam(midEQ.gain, Number(e.target.value));
+});
+
+trebSlider.addEventListener('input', (e) => {
+    setAudioParam(trebEQ.gain, Number(e.target.value));
+});
+
+//Browsers start the context suspended until a user gesture
+function unlockAudio() {
+    if (audioCtx.state === 'suspended') {
+        audioCtx.resume().catch(() => {});
+    }
 }
-drawImages();
 
+document.body.addEventListener('pointerdown', unlockAudio);
+document.body.addEventListener('keydown', unlockAudio);
 
-/////set viewport height//////
-function setViewportHeight() {
-    let vh = window.innerHeight * 0.01;
-    document.documentElement.style.setProperty('--vh', `${vh}px`);
+/////Audio elements and per-element sources/////
+const audioElements = new Map();
+const mediaSources = new WeakMap();
+
+function getAudioElement(id) {
+    let el = audioElements.get(id);
+    if (!el) {
+        el = document.getElementById(id);
+        if (el) {
+            audioElements.set(id, el);
+        }
+    }
+    return el;
 }
-setViewportHeight();
-window.addEventListener('resize', setViewportHeight)
 
-window.addEventListener('orientationchange', setViewportHeight);
-    
+function getMediaSource(el) {
+    let source = mediaSources.get(el);
+    if (!source) {
+        source = audioCtx.createMediaElementSource(el);
+        source.connect(bassEQ);
+        mediaSources.set(el, source);
+    }
+    return source;
+}
 
+/////Pads/////
+let animationId = null;
+let silentFrames = 0;
 
-////pads  pad sound//////
-const pads = document.querySelectorAll('.pad');
-pads.forEach((pad) => {
-    pad.addEventListener('mousedown', function(e){
-       e.preventDefault();
-       e.stopPropagation();
-        playSound(pad);
-    })
-    pad.addEventListener('touchstart', function(e){
-        e.preventDefault();
-        e.stopPropagation();
-        playSound(pad);
-    })
-})
+function playSound(pad) {
+    const padSound = getAudioElement(pad.dataset.sound);
+    if (!padSound) {
+        return;
+    }
 
-var MEDIA_ELEMENT_NODES = new WeakMap();
-function playSound(pad){
-     if (audioCtx.state === "suspended") {
-            audioCtx.resume();
-            audioCtx.state = "running";
-          }
-    let padSound = document.getElementById(pad.dataset.sound);
-    //padSound.preload = "auto";
+    unlockAudio();
+    getMediaSource(padSound);
+
     padSound.currentTime = 0;
     padSound.volume = 0.8;
-    padSound.play();
+
+    const playPromise = padSound.play();
+    if (playPromise && typeof playPromise.catch === 'function') {
+        playPromise.catch(() => {});
+    }
+
     pad.classList.add('playing');
-    padSound.onended = function(){
+    padSound.onended = function () {
         pad.classList.remove('playing');
-    }
-//     pad.addEventListener('mouseup', () => {
-//         pad.classList.remove('playing');
-//     })
-    if (MEDIA_ELEMENT_NODES.has(padSound)) {
-        audioSource = MEDIA_ELEMENT_NODES.get(padSound);
-      } else {
-        audioSource = audioCtx.createMediaElementSource(padSound);
-        MEDIA_ELEMENT_NODES.set(padSound, audioSource);
-      }   
-     //audioSource = audioCtx.createMediaElementSource(padSound);
-    //audioSource.crossOrigin = "anonymous";
-    if(analyser){
-        analyser.disconnect();
-      }     
-    analyser = audioCtx.createAnalyser();
-    analyser.fftSize = 256;
+    };
 
-    audioSource.connect(bassEQ);
-    bassEQ.connect(midEQ);
-    midEQ.connect(trebEQ);
-    trebEQ.connect(gainNode);
-    gainNode.connect(analyser);    
-    analyser.connect(audioCtx.destination);    
-
-    const bufferLength = analyser.frequencyBinCount;
-    const dataArray = new Uint8Array(bufferLength);    
-
-    const barWidth = canvas.width / bufferLength;
-    let x;
-    let barHeight;
-
-    function setupEvents(e){
-        
-            volume.addEventListener('input', e => {
-            const value = parseFloat(e.target.value);
-            gainNode.gain.setTargetAtTime(value, audioCtx.currentTime, .01);
-        })
-
-        bass.addEventListener('input', e => {
-            const value = parseInt(e.target.value);
-            bassEQ.gain.setTargetAtTime(value, audioCtx.currentTime, .01);
-        })
-
-        mid.addEventListener('input', e => {
-            const value = parseInt(e.target.value);
-            midEQ.gain.setTargetAtTime(value, audioCtx.currentTime, .01);
-        })
-        
-        treb.addEventListener('input', e => {
-            const value = parseInt(e.target.value);
-            trebEQ.gain.setTargetAtTime(value, audioCtx.currentTime, .01);
-        })       
-    }
-/* 
-    function drawVisualizer(){
-        x = 0;
-        ctx.clearRect(0,0,canvas.width,canvas.height);
-       drawImages();
-        analyser.getByteFrequencyData(dataArray);
-        for(let i = 0; i < bufferLength; i++){
-            barHeight = dataArray[i] / 2;
-
-            //draw visualizer
-            const h = i * barHeight / 5;
-            const s = 90;
-            const l = 50;
-            ctx.fillStyle = 'white';
-             ctx.fillRect(x + 10, canvas.height - barHeight - 5, barWidth, 5);
-            ctx.fillStyle = 'hsl('+ h +' , '+ s +'%, '+ l +'%)';
-            ctx.fillRect(x + 10, canvas.height - barHeight, barWidth, barHeight);
-            x += barWidth;
-        }
-        requestAnimationFrame(drawVisualizer); 
-    }
-    drawVisualizer(); */
-
-/////circle visualizer/////
-    function drawVisualizerCircle(){
-        x = 0;
-        ctx.clearRect(0,0,canvas.width,canvas.height);
-       drawImages();
-        analyser.getByteFrequencyData(dataArray);
-        for(let i = 0; i < bufferLength; i++){
-            barHeight = dataArray[i] / 3;
-
-            //draw visualizer
-            ctx.save();
-            ctx.translate(canvas.width /2, canvas.height /2);
-            ctx.rotate(i * Math.PI * 4 / bufferLength);
-            const h = i * barHeight / 5;
-            const s = 90;
-            const l = 50;            
-            ctx.fillStyle = 'hsl('+ h +' , '+ s +'%, '+ l +'%)';
-            ctx.fillRect(0, 0, barWidth, barHeight);
-            x += barWidth;
-            ctx.restore();
-        }
-        requestAnimationFrame(drawVisualizerCircle); 
-    }
-    drawVisualizerCircle();
-    setupEvents();
+    startRendering();
 }
+
+function triggerPad(event, pad) {
+    if (event.button !== undefined && event.button !== 0) {
+        return;
+    }
+    event.preventDefault();
+    playSound(pad);
+}
+
+document.querySelectorAll('.pad').forEach((pad) => {
+    pad.addEventListener('pointerdown', (e) => triggerPad(e, pad));
+
+    //Native button activation from Enter/Space arrives as a click with detail 0
+    pad.addEventListener('click', (e) => {
+        if (e.detail === 0) {
+            playSound(pad);
+        }
+    });
+});
+
+/////Images and Texts/////
+const instrumentImg = document.getElementById('img-samulnori');
+const taegukImg = document.getElementById('img-3taeguk');
+
+function drawImageCover(img, dx, dy, dWidth, dHeight) {
+    const srcWidth = img.naturalWidth;
+    const srcHeight = img.naturalHeight;
+    const srcAspect = srcWidth / srcHeight;
+    const dstAspect = dWidth / dHeight;
+
+    let sx = 0;
+    let sy = 0;
+    let sw = srcWidth;
+    let sh = srcHeight;
+
+    if (srcAspect > dstAspect) {
+        sw = srcHeight * dstAspect;
+        sx = (srcWidth - sw) / 2;
+    } else {
+        sh = srcWidth / dstAspect;
+        sy = (srcHeight - sh) / 2;
+    }
+
+    ctx.drawImage(img, sx, sy, sw, sh, dx, dy, dWidth, dHeight);
+}
+
+function drawImages() {
+    const width = viewWidth;
+    const height = viewHeight;
+
+    if (instrumentImg.complete && instrumentImg.naturalWidth > 0) {
+        const photoHeight = Math.max(1, height - 8);
+        const photoWidth = Math.min(width * 0.2, 84);
+        drawImageCover(
+            instrumentImg,
+            width - photoWidth - 4,
+            (height - photoHeight) / 2,
+            photoWidth,
+            photoHeight
+        );
+    }
+
+    if (taegukImg.complete && taegukImg.naturalWidth > 0) {
+        const symbolHeight = Math.min(height * 0.5, 30);
+        const symbolWidth = symbolHeight * (taegukImg.naturalWidth / taegukImg.naturalHeight);
+        ctx.drawImage(
+            taegukImg,
+            width / 2 - symbolWidth / 2,
+            height / 2 - symbolHeight / 2,
+            symbolWidth,
+            symbolHeight
+        );
+    }
+
+    const titleSize = Math.max(15, Math.min(26, height * 0.22));
+    const subtitleSize = Math.max(8, Math.min(13, height * 0.1));
+    const footerSize = Math.max(7, Math.min(10, height * 0.075));
+
+    ctx.fillStyle = '#fff';
+    ctx.textBaseline = 'alphabetic';
+    ctx.font = 'bold ' + titleSize + 'px Arial, sans-serif';
+    ctx.fillText('사물놀이', 8, Math.min(height - 6, height * 0.72));
+    ctx.font = subtitleSize + 'px Arial, sans-serif';
+    ctx.fillText('Korean Traditional Percussion Instruments', 8, subtitleSize + 2);
+    ctx.font = footerSize + 'px Arial, sans-serif';
+    ctx.fillText('WONDROUS EAST  2022  WolfkangLim', 8, height - 3);
+}
+
+/////Responsive canvas/////
+let viewWidth = 0;
+let viewHeight = 0;
+let barWidth = 1;
+
+function resizeCanvas() {
+    const dpr = Math.max(1, Math.min(window.devicePixelRatio || 1, 2));
+    viewWidth = Math.max(1, canvas.clientWidth);
+    viewHeight = Math.max(1, canvas.clientHeight);
+
+    canvas.width = Math.round(viewWidth * dpr);
+    canvas.height = Math.round(viewHeight * dpr);
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+    barWidth = viewWidth / bufferLength;
+    drawFrame();
+}
+
+window.addEventListener('resize', resizeCanvas);
+window.addEventListener('orientationchange', resizeCanvas);
+
+if ('ResizeObserver' in window) {
+    new ResizeObserver(resizeCanvas).observe(canvas);
+}
+
+instrumentImg.addEventListener('load', () => {
+    if (viewWidth && viewHeight) {
+        drawFrame();
+    }
+});
+
+taegukImg.addEventListener('load', () => {
+    if (viewWidth && viewHeight) {
+        drawFrame();
+    }
+});
+
+/////Circular visualizer (single loop)/////
+function drawFrame() {
+    ctx.clearRect(0, 0, viewWidth, viewHeight);
+    drawImages();
+
+    analyser.getByteFrequencyData(frequencyData);
+
+    const cx = viewWidth / 2;
+    const cy = viewHeight / 2;
+    const maxBarHeight = (viewHeight / 2) * 0.9;
+
+    ctx.save();
+    ctx.translate(cx, cy);
+    for (let i = 0; i < bufferLength; i++) {
+        const barHeight = (frequencyData[i] / 255) * maxBarHeight;
+        const hue = (i * barHeight) / 5;
+
+        ctx.save();
+        ctx.rotate((i * Math.PI * 4) / bufferLength);
+        ctx.fillStyle = 'hsl(' + hue + ', 90%, 50%)';
+        ctx.fillRect(0, 0, barWidth, barHeight);
+        ctx.restore();
+    }
+    ctx.restore();
+}
+
+function renderLoop() {
+    drawFrame();
+
+    const anyPlaying = Array.from(audioElements.values()).some(
+        (el) => !el.paused && !el.ended
+    );
+
+    if (anyPlaying) {
+        silentFrames = 0;
+    } else {
+        silentFrames += 1;
+    }
+
+    //Stop drawing after ~1.5s of silence to save battery
+    if (silentFrames > 90) {
+        animationId = null;
+        return;
+    }
+
+    animationId = requestAnimationFrame(renderLoop);
+}
+
+function startRendering() {
+    if (animationId === null) {
+        silentFrames = 0;
+        animationId = requestAnimationFrame(renderLoop);
+    }
+}
+
+/////init/////
+resizeCanvas();
