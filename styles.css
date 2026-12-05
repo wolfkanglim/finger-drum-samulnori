@@ -17,7 +17,8 @@ html {
 body {
   height: 100vh;
   height: 100dvh;
-  padding-bottom: env(safe-area-inset-bottom, 0px);
+  padding: env(safe-area-inset-top, 0px) env(safe-area-inset-right, 0px)
+    env(safe-area-inset-bottom, 0px) env(safe-area-inset-left, 0px);
   background-color: #fff;
   display: flex;
   flex-direction: column;
@@ -36,7 +37,7 @@ span {
 #canvas {
   display: block;
   width: 100%;
-  max-width: 480px;
+  max-width: 640px;
   height: clamp(72px, 16.65vh, 160px);
   height: clamp(72px, 16.65dvh, 160px);
   flex: 0 0 auto;
@@ -61,7 +62,7 @@ img {
   flex: 1 1 auto;
   min-height: 0;
   width: 100%;
-  max-width: 480px;
+  max-width: 640px;
   margin: 2px auto;
   background-color: #f00;
   border-radius: 5px;
@@ -102,16 +103,35 @@ input[type="range"] {
   accent-color: var(--brand-gold);
 }
 
+/* The pads row is a size container so the 4x4 grid can stay square:
+   side = min(row width, row height). */
 .pads {
   grid-column: 1 / -1;
   grid-row: 2;
   min-height: 0;
   margin: 2px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  container-type: size;
+}
+
+.pads-grid {
+  width: 100%;
+  aspect-ratio: 1;
   display: grid;
   grid-template-columns: repeat(4, 1fr);
-  grid-auto-rows: 1fr;
+  grid-template-rows: repeat(4, 1fr);
   gap: 5px;
   padding: 5px;
+}
+
+@supports (width: 1cqw) {
+  .pads-grid {
+    width: min(100cqw, 100cqh);
+    height: min(100cqw, 100cqh);
+    aspect-ratio: auto;
+  }
 }
 
 .pad {
@@ -124,6 +144,8 @@ input[type="range"] {
   height: 100%;
   min-width: 0;
   min-height: 0;
+  overflow: hidden;
+  aspect-ratio: 1;
   border: 3px solid var(--brand-gold);
   border-radius: 10px;
   display: flex;
@@ -145,8 +167,12 @@ input[type="range"] {
 
 .pad .pad-name,
 .pad .pad-instrument {
+  max-width: 100%;
+  overflow: hidden;
   line-height: 1;
   text-align: center;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 
 @media (hover: hover) {
@@ -305,7 +331,7 @@ input[type="range"] {
     font-size: 0.85rem;
   }
 
-  .pads {
+  .pads-grid {
     gap: 4px;
     padding: 4px;
   }
@@ -320,10 +346,45 @@ input[type="range"] {
   }
 }
 
+/* tablets and larger screens: bigger pads deserve bigger content */
+@media (min-width: 600px) and (min-height: 561px) {
+  .controls label {
+    font-size: 0.9rem;
+  }
+
+  .pad {
+    border-width: 4px;
+    border-radius: 12px;
+  }
+
+  .pad img {
+    width: 40px;
+    height: 40px;
+  }
+
+  .pad .pad-name,
+  .pad .pad-instrument {
+    font-size: 0.82em;
+  }
+
+  .rec-btn .rec-glyph {
+    font-size: 0.9rem;
+  }
+
+  .rec-btn .rec-label {
+    font-size: 0.62rem;
+  }
+}
+
 /* short screens (landscape phones) */
 @media (max-height: 560px) {
   .controls label {
     font-size: 0.7rem;
+  }
+
+  .pads-grid {
+    gap: 4px;
+    padding: 4px;
   }
 
   .recorder {
@@ -381,6 +442,14 @@ input[type="range"] {
 @media (max-height: 360px) {
   .pad img,
   .pad .pad-instrument {
+    display: none;
+  }
+}
+
+/* On short screens the square pads need the room more than the
+   decorative visualizer, so hide it and let the pads grow. */
+@media (max-height: 440px) {
+  #canvas {
     display: none;
   }
 }
