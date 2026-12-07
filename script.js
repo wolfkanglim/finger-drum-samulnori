@@ -209,7 +209,7 @@ function drawImages() {
     ctx.fillStyle = '#fff';
     ctx.textBaseline = 'alphabetic';
     ctx.font = 'bold ' + titleSize + 'px Arial, sans-serif';
-    ctx.fillText('사물놀이', 8, Math.min(height - 6, height * 0.72));
+    ctx.fillText('사물놀이                                                                 SAMULNORI', 8, Math.min(height - 6, height * 0.72));
     ctx.font = subtitleSize + 'px Arial, sans-serif';
     ctx.fillText('Korean Traditional Percussion Instruments', 8, subtitleSize + 2);
     ctx.font = footerSize + 'px Arial, sans-serif';

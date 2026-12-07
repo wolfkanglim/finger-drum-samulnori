@@ -39,7 +39,7 @@ span {
   width: 100%;
   max-width: 640px;
   height: clamp(72px, 16.65vh, 160px);
-  height: clamp(72px, 16.65dvh, 160px);
+  height: clamp(72px, 16.65dvh, 100px);
   flex: 0 0 auto;
   margin: 0 auto;
   border: 2px solid #0c0c0c;
