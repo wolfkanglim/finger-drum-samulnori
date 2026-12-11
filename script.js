@@ -241,39 +241,7 @@ if ('ResizeObserver' in window) {
     new ResizeObserver(resizeCanvas).observe(canvas);
 }
 
-/////Square pad fallback (browsers without container query units)/////
-// Safari < 16 has no cqw/cqh units, so size the grid from its wrapper
-// to keep the 4x4 pad grid square in both portrait and landscape.
-function installSquarePadFallback() {
-    if (window.CSS && CSS.supports('width', '1cqw')) {
-        return; // native CSS keeps the grid square
-    }
-
-    const padsWrap = document.querySelector('.pads');
-    const padsGrid = document.querySelector('.pads-grid');
-    if (!padsWrap || !padsGrid) {
-        return;
-    }
-
-    function fitPadsGrid() {
-        const rect = padsWrap.getBoundingClientRect();
-        const size = Math.max(0, Math.min(rect.width, rect.height));
-        padsGrid.style.width = size + 'px';
-        padsGrid.style.height = size + 'px';
-    }
-
-    if ('ResizeObserver' in window) {
-        new ResizeObserver(fitPadsGrid).observe(padsWrap);
-    } else {
-        window.addEventListener('resize', fitPadsGrid);
-        window.addEventListener('orientationchange', fitPadsGrid);
-    }
-
-    fitPadsGrid();
-}
-
-installSquarePadFallback();
-
+/////Redraw the canvas once images load/////
 instrumentImg.addEventListener('load', () => {
     if (viewWidth && viewHeight) {
         drawFrame();

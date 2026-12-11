@@ -103,8 +103,6 @@ input[type="range"] {
   accent-color: var(--brand-gold);
 }
 
-/* The pads row is a size container so the 4x4 grid can stay square:
-   side = min(row width, row height). */
 .pads {
   grid-column: 1 / -1;
   grid-row: 2;
@@ -113,25 +111,19 @@ input[type="range"] {
   display: flex;
   align-items: center;
   justify-content: center;
-  container-type: size;
 }
 
+/* The grid fills the whole pads row, so each pad's height is one
+   quarter of the space left over between the controls and recorder.
+   The gap stays as is. */
 .pads-grid {
   width: 100%;
-  aspect-ratio: 1;
+  height: 100%;
   display: grid;
   grid-template-columns: repeat(4, 1fr);
   grid-template-rows: repeat(4, 1fr);
-  gap: 5px;
+  gap: 3px;
   padding: 5px;
-}
-
-@supports (width: 1cqw) {
-  .pads-grid {
-    width: min(100cqw, 100cqh);
-    height: min(100cqw, 100cqh);
-    aspect-ratio: auto;
-  }
 }
 
 .pad {
@@ -145,7 +137,8 @@ input[type="range"] {
   min-width: 0;
   min-height: 0;
   overflow: hidden;
-  aspect-ratio: 1;
+  /* aspect-ratio: 1; */
+  aspect-ratio: auto;
   border: 3px solid var(--brand-gold);
   border-radius: 10px;
   display: flex;
@@ -308,148 +301,37 @@ input[type="range"] {
   border-color: #ff6b60;
 }
 
-/* responsive */
-@media (max-width: 360px) {
-  .controls {
-    padding: 0 8px;
+/* Phone turned to landscape (90 degrees): lock the page to the portrait
+   layout. The whole app is rotated as one unit inside the landscape
+   viewport, so the canvas, controls, recorder, and pad grid keep their
+   portrait positions and sizes.
+   Use rotate(-90deg) and translateX(-100%) for the opposite direction. */
+@media (orientation: landscape) and (hover: none) and (pointer: coarse) {
+  html {
+    overflow: hidden;
   }
 
-  .recorder {
-    margin: 0 3px 3px;
-    padding: 4px 6px 5px;
+  body {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100vh;
+    width: 100dvh;
+    height: 100vw;
+    height: 100dvw;
+    transform-origin: top left;
+    transform: rotate(90deg) translateY(-100%);
+    padding:
+      env(safe-area-inset-right, 0px)
+      env(safe-area-inset-bottom, 0px)
+      env(safe-area-inset-left, 0px)
+      env(safe-area-inset-top, 0px);
   }
 
-  .recorder-actions {
-    gap: 3px;
-  }
-
-  .rec-btn .rec-label {
-    display: none;
-  }
-
-  .rec-btn .rec-glyph {
-    font-size: 0.85rem;
-  }
-
-  .pads-grid {
-    gap: 4px;
-    padding: 4px;
-  }
-
-  .pad {
-    border-width: 2px;
-  }
-
-  p,
-  span {
-    font-size: 0.55em;
-  }
-}
-
-/* tablets and larger screens: bigger pads deserve bigger content */
-@media (min-width: 600px) and (min-height: 561px) {
-  .controls label {
-    font-size: 0.9rem;
-  }
-
-  .pad {
-    border-width: 4px;
-    border-radius: 12px;
-  }
-
-  .pad img {
-    width: 40px;
-    height: 40px;
-  }
-
-  .pad .pad-name,
-  .pad .pad-instrument {
-    font-size: 0.82em;
-  }
-
-  .rec-btn .rec-glyph {
-    font-size: 0.9rem;
-  }
-
-  .rec-btn .rec-label {
-    font-size: 0.62rem;
-  }
-}
-
-/* short screens (landscape phones) */
-@media (max-height: 560px) {
-  .controls label {
-    font-size: 0.7rem;
-  }
-
-  .pads-grid {
-    gap: 4px;
-    padding: 4px;
-  }
-
-  .recorder {
-    padding: 3px 8px 4px;
-    gap: 2px;
-  }
-
-  .record-time {
-    font-size: 0.65rem;
-  }
-
-  .rec-btn {
-    padding: 3px 2px;
-  }
-
-  .pad img {
-    width: 22px;
-    height: 22px;
-  }
-
-  .pad .pad-instrument {
-    display: none;
-  }
-
-  .pad .pad-name,
-  .pad .pad-instrument {
-    font-size: 0.5em;
-  }
-}
-
-@media (max-height: 400px) {
-  .recorder-info {
-    display: none;
-  }
-
-  .rec-btn .rec-label {
-    display: none;
-  }
-
-  .rec-btn .rec-glyph {
-    font-size: 0.8rem;
-  }
-
-  .pad img {
-    width: 18px;
-    height: 18px;
-  }
-
-  .pad .pad-name,
-  .pad .pad-instrument {
-    font-size: 0.45em;
-  }
-}
-
-@media (max-height: 360px) {
-  .pad img,
-  .pad .pad-instrument {
-    display: none;
-  }
-}
-
-/* On short screens the square pads need the room more than the
-   decorative visualizer, so hide it and let the pads grow. */
-@media (max-height: 440px) {
+  /* The stage height is the screen width now, so keep the canvas
+     height identical to portrait. */
   #canvas {
-    display: none;
+    height: clamp(72px, 16.65vw, 160px);
+    height: clamp(72px, 16.65dvw, 100px);
   }
 }
