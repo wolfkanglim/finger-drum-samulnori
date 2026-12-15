@@ -11,10 +11,17 @@ version 2 will be better, I hope.
 
 #play
 
-https://wolfkanglim.github.io/finger-drum-samulnori/
+Homepage: https://wolfkanglim.github.io/finger-drum-samulnori/
+
+Drum pad: https://wolfkanglim.github.io/finger-drum-samulnori/play.html
+
+### Pages
+- `index.html` — homepage: 소개, 연주하는 방법, 연주 시작 버튼
+- `play.html` — the drum pad app (16 pads, EQ, recording)
+- `home.css` — homepage styles (the app keeps using `styles.css`)
 
 ### Run locally
-This is a static page with no build step. Open `index.html` in a browser, or serve
+This is a static site with no build step. Open `index.html` in a browser, or serve
 the folder locally (for example `npx serve .` or `python -m http.server`).
 
 ### Recording

@@ -1,286 +1,169 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="ko">
   <head>
     <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-    <title>Samulnori Drum Pad - Prototype</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="color-scheme" content="dark light" />
+    <title>사물놀이 · Finger Drum Samulnori</title>
     <meta
       name="description"
-      content="A finger drum pad for Samulnori, Korean traditional percussion."
+      content="꽹과리·장구·북·징, 네 악기를 손끝으로 연주하는 사물놀이 핑거 드럼패드. 연주하는 방법을 익히고 바로 시작해 보세요."
     />
     <link rel="icon" type="image/png" href="./icons/3taeguk.png" />
-    <link rel="stylesheet" href="./styles.css" />
+    <link rel="stylesheet" href="./home.css" />
   </head>
   <body>
-    <canvas
-      id="canvas"
-      role="img"
-      aria-label="Samulnori audio visualizer"
-    ></canvas>
-    <img id="img-samulnori" src="" alt="" />
-    <img id="img-3taeguk" src="./icons/3taeguk.png" alt="" />
+    <header class="site-header">
+      <a class="brand" href="./index.html" aria-label="사물놀이 홈">
+        <img src="./icons/3taeguk.png" alt="" width="34" height="34" />
+        <span>
+          <strong>사물놀이</strong>
+          <span>Finger Drum Samulnori</span>
+        </span>
+      </a>
 
-    <div class="container">
-      <div class="controls">
-        <label for="volume">Volume:</label>
-        <input
-          type="range"
-          id="volume"
-          min="0"
-          max="1"
-          step="0.02"
-          value="0.5"
-        />
-        <label for="bass">BassEQ:</label>
-        <input type="range" id="bass" min="-10" max="10" value="0" step="1" />
-        <label for="mid">MidEQ:</label>
-        <input type="range" id="mid" min="-10" max="10" step="1" value="0" />
-        <label for="treb">TrebEQ:</label>
-        <input type="range" id="treb" min="-20" max="20" step="1" value="0" />
-      </div>
+      <nav class="site-nav" aria-label="주요 메뉴">
+        <a class="nav-link" href="#how-to">연주하는 방법</a>
+        <a class="nav-cta" href="./play.html">연주 시작</a>
+      </nav>
+    </header>
 
-      <div class="pads">
-        <div class="pads-grid">
-          <button class="pad" type="button" data-sound="kkwaenggwari5">
-            <span class="pad-name" lang="ko">개갱-갱갱</span>
-            <img src="./icons/kkwaenggwari.jpg" width="30" height="30" alt="" />
-            <span class="pad-instrument">kkwaenggwari</span>
-          </button>
+    <main>
+      <section class="hero" aria-labelledby="hero-title">
+        <div class="hero__bg" aria-hidden="true"></div>
 
-          <button class="pad" type="button" data-sound="kkwaenggwari4">
-            <span class="pad-name" lang="ko">개르르르</span>
-            <img src="./icons/kkwaenggwari.jpg" width="30" height="30" alt="" />
-            <span class="pad-instrument">kkwaenggwari</span>
-          </button>
+        <div class="hero__content">
+          <p class="eyebrow">Samulnori · 국립국악원 음원</p>
+          <h1 id="hero-title">사물놀이</h1>
+          <p class="hero__subtitle">Finger Drum Samulnori</p>
 
-          <button class="pad" type="button" data-sound="janggu4">
-            <span class="pad-name" lang="ko">더러러러</span>
-            <img src="./icons/janggu.jpg" width="30" height="30" alt="" />
-            <span class="pad-instrument">janggu</span>
-          </button>
+          <p class="hero__intro">
+            사물놀이는 <strong>꽹과리·장구·북·징</strong>, 네 가지 전통 타악기가
+            함께 어우러지는 한국의 대표적인 연희입니다. 풍물굿의 가락을 바탕으로
+            쇠편(꽹과리·징)과 궁편(북·장구)이 주고받는 리듬은 듣는 이의 어깨를
+            절로 들썩이게 합니다. 이제 손끝으로 그 소리를 직접 만들어 보세요.
+          </p>
 
-          <button class="pad" type="button" data-sound="janggu5">
-            <span class="pad-name" lang="ko">덩더쿵덕</span>
-            <img src="./icons/janggu.jpg" width="30" height="30" alt="" />
-            <span class="pad-instrument">janggu</span>
-          </button>
+          <ul class="instruments" aria-label="사물놀이의 네 악기">
+            <li>
+              <img src="./icons/kkwaenggwari.jpg" alt="" width="26" height="26" />
+              꽹과리 <span>Kkwaenggwari</span>
+            </li>
+            <li>
+              <img src="./icons/janggu.jpg" alt="" width="26" height="26" />
+              장구 <span>Janggu</span>
+            </li>
+            <li>
+              <img src="./icons/buk.jpg" alt="" width="26" height="26" />
+              북 <span>Buk</span>
+            </li>
+            <li>
+              <img src="./icons/jing.jpg" alt="" width="26" height="26" />
+              징 <span>Jing</span>
+            </li>
+          </ul>
+        </div>
 
-          <button class="pad" type="button" data-sound="kkwaenggwari2">
-            <span class="pad-name" lang="ko">갯</span>
-            <img src="./icons/kkwaenggwari.jpg" width="30" height="30" alt="" />
-            <span class="pad-instrument">kkwaenggwari</span>
-          </button>
+        <figure class="hero__figure">
+          <img
+            src="./icons/samulnori2.jpg"
+            width="420"
+            height="251"
+            alt="꽹과리·장구·북·징을 연주하며 어깨춤을 추는 사물놀이 연희자 네 명"
+          />
+          <figcaption>
+            꽹과리 · 장구 · 북 · 징 — 네 악기가 만드는 하나의 리듬
+          </figcaption>
+        </figure>
+      </section>
 
-          <button class="pad" type="button" data-sound="kkwaenggwari3">
-            <span class="pad-name" lang="ko">그라갱</span>
-            <img src="./icons/kkwaenggwari.jpg" width="30" height="30" alt="" />
-            <span class="pad-instrument">kkwaenggwari</span>
-          </button>
+      <section class="how-to" id="how-to" aria-labelledby="how-to-title">
+        <div class="section-head">
+          <p class="eyebrow">How to play</p>
+          <h2 id="how-to-title">연주하는 방법</h2>
+          <p class="section-lede">
+            패드를 두드리는 순간, 네 악기의 소리가 손끝에서 시작됩니다.
+            준비는 필요 없어요. 아래 네 가지만 기억하면 됩니다.
+          </p>
+        </div>
 
-          <button class="pad" type="button" data-sound="janggu2">
-            <span class="pad-name" lang="ko">기덕</span>
-            <img src="./icons/janggu.jpg" width="30" height="30" alt="" />
-            <span class="pad-instrument">janggu</span>
-          </button>
+        <ol class="steps">
+          <li class="step">
+            <span class="step__num" aria-hidden="true">01</span>
+            <h3>패드를 눌러요</h3>
+            <p>
+              16개의 패드를 클릭하거나 터치하면 꽹과리·장구·북·징 소리가
+              납니다. 여러 패드를 빠르게 눌러 나만의 장단을 만들어 보세요.
+            </p>
+          </li>
+          <li class="step">
+            <span class="step__num" aria-hidden="true">02</span>
+            <h3>소리를 다듬어요</h3>
+            <p>
+              Volume 슬라이더로 크기를, Bass·Mid·Treb EQ로 음색을 조절해
+              원하는 소리를 만드세요. 이어폰으로 들으면 섬세한 소리까지 잘
+              들립니다.
+            </p>
+          </li>
+          <li class="step">
+            <span class="step__num" aria-hidden="true">03</span>
+            <h3>녹음하고 나눠요</h3>
+            <p>
+              Record로 연주를 담고 Play로 다시 듣고, Download로 저장하거나
+              Share로 친구에게 바로 보내세요. Link는 이 연주 페이지 주소를
+              복사합니다.
+            </p>
+          </li>
+          <li class="step">
+            <span class="step__num" aria-hidden="true">04</span>
+            <h3>어디서나 연주해요</h3>
+            <p>
+              데스크톱·태블릿·휴대폰 모두 지원합니다. 휴대폰을 가로로 돌리면
+              화면이 자동으로 정렬되어 더 넓게 연주할 수 있어요.
+            </p>
+          </li>
+        </ol>
 
-          <button class="pad" type="button" data-sound="janggu3">
-            <span class="pad-name" lang="ko">쿵</span>
-            <img src="./icons/janggu.jpg" width="30" height="30" alt="" />
-            <span class="pad-instrument">janggu</span>
-          </button>
+        <div class="cta-wrap">
+          <a class="cta" href="./play.html">
+            <span class="cta__glyph" aria-hidden="true">▶</span>
+            연주 시작
+          </a>
+          <p class="cta__hint">
+            마우스 또는 손가락으로 연주해 보세요. 녹음과 공유는 무료입니다.
+          </p>
+        </div>
+      </section>
+    </main>
 
-          <button class="pad" type="button" data-sound="buk3">
-            <span class="pad-name" lang="ko">두두둥</span>
-            <img src="./icons/buk.jpg" width="30" height="30" alt="" />
-            <span class="pad-instrument">buk</span>
-          </button>
-
-          <button class="pad" type="button" data-sound="kkwaenggwari1">
-            <span class="pad-name" lang="ko">갱</span>
-            <img src="./icons/kkwaenggwari.jpg" width="30" height="30" alt="" />
-            <span class="pad-instrument">kkwaenggwari</span>
-          </button>
-
-          <button class="pad" type="button" data-sound="janggu1">
-            <span class="pad-name" lang="ko">덩</span>
-            <img src="./icons/janggu.jpg" width="30" height="30" alt="" />
-            <span class="pad-instrument">janggu</span>
-          </button>
-
-          <button class="pad" type="button" data-sound="jing3">
-            <span class="pad-name" lang="ko">나각</span>
-            <img src="./icons/jing.jpg" width="30" height="30" alt="" />
-            <span class="pad-instrument">nagak</span>
-          </button>
-
-          <button class="pad" type="button" data-sound="buk2">
-            <span class="pad-name" lang="ko">두둥</span>
-            <img src="./icons/buk.jpg" width="30" height="30" alt="" />
-            <span class="pad-instrument">buk</span>
-          </button>
-
-          <button class="pad" type="button" data-sound="buk1">
-            <span class="pad-name" lang="ko">둥-</span>
-            <img src="./icons/buk.jpg" width="30" height="30" alt="" />
-            <span class="pad-instrument">buk</span>
-          </button>
-
-          <button class="pad" type="button" data-sound="jing1">
-            <span class="pad-name" lang="ko">공</span>
-            <img src="./icons/jing.jpg" width="30" height="30" alt="" />
-            <span class="pad-instrument">jing</span>
-          </button>
-
-          <button class="pad" type="button" data-sound="jing2">
-            <span class="pad-name" lang="ko">고공</span>
-            <img src="./icons/jing.jpg" width="30" height="30" alt="" />
-            <span class="pad-instrument">jing</span>
-          </button>
+    <footer class="site-footer">
+      <div class="site-footer__brand">
+        <img src="./icons/3taeguk.png" alt="" width="28" height="28" />
+        <div>
+          <strong>사물놀이 · Finger Drum Samulnori</strong>
+          <span>손끝으로 잇는 한국의 리듬</span>
         </div>
       </div>
 
-      <div
-        class="recorder"
-        id="recorder"
-        role="group"
-        aria-label="Recording controls"
-      >
-        <div class="recorder-info">
-          <span class="record-dot" aria-hidden="true"></span>
-          <span class="record-time" id="record-time">0:00</span>
-          <span
-            class="record-status"
-            id="record-status"
-            role="status"
-            aria-live="polite"
-          ></span>
-        </div>
-        <div class="recorder-actions">
-          <button
-            class="rec-btn rec-btn-record"
-            id="record-btn"
-            type="button"
-            aria-label="Record"
-            aria-pressed="false"
+      <div class="site-footer__meta">
+        <p>
+          음원:
+          <a href="https://www.gugak.go.kr/" target="_blank" rel="noopener"
+            >국립국악원</a
           >
-            <span class="rec-glyph" aria-hidden="true">●</span>
-            <span class="rec-label">Record</span>
-          </button>
-          <button
-            class="rec-btn"
-            id="play-btn"
-            type="button"
-            aria-label="Play recording"
-            aria-pressed="false"
-            disabled
+        </p>
+        <p>
+          <a
+            href="https://github.com/wolfkanglim/finger-drum-samulnori"
+            target="_blank"
+            rel="noopener"
+            >GitHub</a
           >
-            <span class="rec-glyph" aria-hidden="true">▶</span>
-            <span class="rec-label">Play</span>
-          </button>
-          <button
-            class="rec-btn"
-            id="download-btn"
-            type="button"
-            aria-label="Download recording"
-            disabled
-          >
-            <span class="rec-glyph" aria-hidden="true">⬇</span>
-            <span class="rec-label">Download</span>
-          </button>
-          <button
-            class="rec-btn"
-            id="share-btn"
-            type="button"
-            aria-label="Share recording"
-            disabled
-          >
-            <span class="rec-glyph" aria-hidden="true">↗</span>
-            <span class="rec-label">Share</span>
-          </button>
-          <button
-            class="rec-btn"
-            id="link-btn"
-            type="button"
-            aria-label="Copy link to this drum pad"
-          >
-            <span class="rec-glyph" aria-hidden="true">⧉</span>
-            <span class="rec-label">Link</span>
-          </button>
-          <button
-            class="rec-btn rec-btn-clear"
-            id="clear-btn"
-            type="button"
-            aria-label="Discard recording"
-            disabled
-          >
-            <span class="rec-glyph" aria-hidden="true">✕</span>
-            <span class="rec-label">Clear</span>
-          </button>
-        </div>
-        <audio id="recording-playback" hidden></audio>
+          ·
+          <a href="./play.html">연주 시작</a>
+        </p>
+        <p>© 2026 Samulnori Finger Drum Pad</p>
       </div>
-    </div>
-
-    <audio id="jing1" src="./audios/audios_jing-1.mp3" preload="auto"></audio>
-    <audio id="jing2" src="./audios/audios_jing-2.mp3" preload="auto"></audio>
-    <audio id="jing3" src="./audios/audios_nagak.mp3" preload="auto"></audio>
-
-    <audio id="buk1" src="./audios/audios_buk-1.mp3" preload="auto"></audio>
-    <audio id="buk2" src="./audios/audios_buk-2.mp3" preload="auto"></audio>
-    <audio id="buk3" src="./audios/audios_buk-3.mp3" preload="auto"></audio>
-
-    <audio
-      id="janggu1"
-      src="./audios/audios_janggu-1.mp3"
-      preload="auto"
-    ></audio>
-    <audio
-      id="janggu2"
-      src="./audios/audios_janggu-2.mp3"
-      preload="auto"
-    ></audio>
-    <audio
-      id="janggu3"
-      src="./audios/audios_janggu-3.mp3"
-      preload="auto"
-    ></audio>
-    <audio
-      id="janggu4"
-      src="./audios/audios_janggu-4.mp3"
-      preload="auto"
-    ></audio>
-    <audio
-      id="janggu5"
-      src="./audios/audios_janggu-5.mp3"
-      preload="auto"
-    ></audio>
-
-    <audio
-      id="kkwaenggwari1"
-      src="./audios/audios_kkwaenggwari-1.mp3"
-      preload="auto"
-    ></audio>
-    <audio
-      id="kkwaenggwari2"
-      src="./audios/audios_kkwaenggwari-2.mp3"
-      preload="auto"
-    ></audio>
-    <audio
-      id="kkwaenggwari3"
-      src="./audios/audios_kkwaenggwari-3.mp3"
-      preload="auto"
-    ></audio>
-    <audio
-      id="kkwaenggwari4"
-      src="./audios/audios_kkwaenggwari-4.mp3"
-      preload="auto"
-    ></audio>
-    <audio
-      id="kkwaenggwari5"
-      src="./audios/audios_kkwaenggwari-5.mp3"
-      preload="auto"
-    ></audio>
-
-    <script src="./script.js"></script>
+    </footer>
   </body>
 </html>

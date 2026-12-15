@@ -15,6 +15,7 @@ html {
 }
 
 body {
+  position: relative;
   height: 100vh;
   height: 100dvh;
   padding: env(safe-area-inset-top, 0px) env(safe-area-inset-right, 0px)
@@ -32,6 +33,44 @@ span {
   user-select: none;
   font-size: 0.6em;
   text-transform: uppercase;
+}
+
+/* Link back to the landing page, pinned to the top-right corner. */
+.home-link {
+  position: absolute;
+  top: calc(6px + env(safe-area-inset-top, 0px));
+  right: max(
+    calc(8px + env(safe-area-inset-right, 0px)),
+    calc(50% - 320px + 8px)
+  );
+  z-index: 10;
+  min-height: 30px;
+  padding: 0 10px;
+  color: #fff;
+  background-color: rgba(28, 28, 28, 0.85);
+  border: 1px solid var(--brand-gold);
+  border-radius: 999px;
+  font-size: 0.66rem;
+  line-height: 1;
+  letter-spacing: 0.02em;
+  text-decoration: none;
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  user-select: none;
+  -webkit-tap-highlight-color: transparent;
+}
+
+@media (hover: hover) {
+  .home-link:hover {
+    color: #222;
+    background-color: var(--brand-gold);
+  }
+}
+
+.home-link:focus-visible {
+  outline: 2px solid var(--brand-gold-light);
+  outline-offset: 2px;
 }
 
 #canvas {
