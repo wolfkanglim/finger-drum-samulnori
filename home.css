@@ -126,6 +126,43 @@ a {
   transform: translateY(-1px);
 }
 
+.lang-switch {
+  display: inline-flex;
+  align-items: center;
+  padding: 3px;
+  background-color: rgba(255, 255, 255, 0.08);
+  border: 1px solid rgba(207, 195, 17, 0.32);
+  border-radius: 999px;
+  flex: 0 0 auto;
+}
+
+.lang-link {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 28px;
+  padding: 0 10px;
+  border-radius: 999px;
+  font-size: 0.72rem;
+  line-height: 1;
+  color: var(--cream);
+  text-decoration: none;
+  white-space: nowrap;
+  opacity: 0.72;
+  transition: background-color 0.15s ease, color 0.15s ease, opacity 0.15s ease;
+}
+
+.lang-link:hover {
+  opacity: 1;
+}
+
+.lang-link.is-active {
+  color: #1a1608;
+  background-color: var(--brand-gold);
+  font-weight: 700;
+  opacity: 1;
+}
+
 /* ---------- hero ---------- */
 .hero {
   position: relative;
@@ -576,8 +613,23 @@ a {
 
 /* ---------- phone ---------- */
 @media (max-width: 560px) {
+  .site-nav {
+    gap: 8px;
+  }
+
   .site-nav .nav-link {
     display: none;
+  }
+
+  .lang-link {
+    min-height: 26px;
+    padding: 0 7px;
+    font-size: 0.66rem;
+  }
+
+  .site-nav .nav-cta {
+    padding: 0 11px;
+    font-size: 0.7rem;
   }
 
   .brand strong {
@@ -624,6 +676,42 @@ a {
 
   .site-footer__meta {
     text-align: left;
+  }
+}
+
+/* ---------- small phone ---------- */
+@media (max-width: 380px) {
+  .site-header {
+    gap: 8px;
+    padding-left: 12px;
+    padding-right: 12px;
+  }
+
+  .brand {
+    gap: 6px;
+  }
+
+  .brand > span {
+    display: none;
+  }
+
+  .brand img {
+    width: 32px;
+    height: 32px;
+  }
+
+  .site-nav {
+    gap: 6px;
+  }
+
+  .lang-link {
+    padding: 0 6px;
+    font-size: 0.62rem;
+  }
+
+  .site-nav .nav-cta {
+    padding: 0 9px;
+    font-size: 0.66rem;
   }
 }
 

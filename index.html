@@ -1,30 +1,43 @@
 <!DOCTYPE html>
-<html lang="ko">
+<html lang="en">
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <meta name="color-scheme" content="dark light" />
-    <title>사물놀이 · Finger Drum Samulnori</title>
+    <title>Samulnori · Finger Drum Samulnori</title>
     <meta
       name="description"
-      content="꽹과리·장구·북·징, 네 악기를 손끝으로 연주하는 사물놀이 핑거 드럼패드. 연주하는 방법을 익히고 바로 시작해 보세요."
+      content="Kkwaenggwari, janggu, buk, and jing — play samulnori, the Korean percussion tradition, with a fingertip drum pad. Learn how to play and start right away."
     />
     <link rel="icon" type="image/png" href="./icons/3taeguk.png" />
     <link rel="stylesheet" href="./home.css" />
   </head>
   <body>
     <header class="site-header">
-      <a class="brand" href="./index.html" aria-label="사물놀이 홈">
+      <a class="brand" href="./index.html" aria-label="Samulnori home">
         <img src="./icons/3taeguk.png" alt="" width="34" height="34" />
         <span>
-          <strong>사물놀이</strong>
+          <strong>Samulnori</strong>
           <span>Finger Drum Samulnori</span>
         </span>
       </a>
 
-      <nav class="site-nav" aria-label="주요 메뉴">
-        <a class="nav-link" href="#how-to">연주하는 방법</a>
-        <a class="nav-cta" href="./play.html">연주 시작</a>
+      <nav class="site-nav" aria-label="Main menu">
+        <a class="nav-link" href="#how-to">How to Play</a>
+        <div class="lang-switch" role="group" aria-label="Language">
+          <a class="lang-link" href="./index-ko.html" hreflang="ko" lang="ko"
+            >한국어</a
+          >
+          <a
+            class="lang-link is-active"
+            href="./index.html"
+            hreflang="en"
+            lang="en"
+            aria-current="page"
+            >English</a
+          >
+        </div>
+        <a class="nav-cta" href="./play.html">Start Playing</a>
       </nav>
     </header>
 
@@ -33,33 +46,36 @@
         <div class="hero__bg" aria-hidden="true"></div>
 
         <div class="hero__content">
-          <p class="eyebrow">Samulnori · 국립국악원 음원</p>
-          <h1 id="hero-title">사물놀이</h1>
+          <p class="eyebrow">Samulnori · National Gugak Center audio</p>
+          <h1 id="hero-title">Samulnori</h1>
           <p class="hero__subtitle">Finger Drum Samulnori</p>
 
           <p class="hero__intro">
-            사물놀이는 <strong>꽹과리·장구·북·징</strong>, 네 가지 전통 타악기가
-            함께 어우러지는 한국의 대표적인 연희입니다. 풍물굿의 가락을 바탕으로
-            쇠편(꽹과리·징)과 궁편(북·장구)이 주고받는 리듬은 듣는 이의 어깨를
-            절로 들썩이게 합니다. 이제 손끝으로 그 소리를 직접 만들어 보세요.
+            Samulnori is a signature Korean performance tradition in which
+            <strong>kkwaenggwari, janggu, buk, and jing</strong> — four
+            traditional percussion instruments — come together. Built on the
+            rhythms of pungmul, the call-and-response between the metal
+            instruments (kkwaenggwari and jing) and the skin instruments (buk
+            and janggu) makes listeners' shoulders sway on their own. Now it's
+            your turn to make those sounds with your fingertips.
           </p>
 
-          <ul class="instruments" aria-label="사물놀이의 네 악기">
+          <ul class="instruments" aria-label="The four instruments of samulnori">
             <li>
               <img src="./icons/kkwaenggwari.jpg" alt="" width="26" height="26" />
-              꽹과리 <span>Kkwaenggwari</span>
+              Kkwaenggwari <span>꽹과리</span>
             </li>
             <li>
               <img src="./icons/janggu.jpg" alt="" width="26" height="26" />
-              장구 <span>Janggu</span>
+              Janggu <span>장구</span>
             </li>
             <li>
               <img src="./icons/buk.jpg" alt="" width="26" height="26" />
-              북 <span>Buk</span>
+              Buk <span>북</span>
             </li>
             <li>
               <img src="./icons/jing.jpg" alt="" width="26" height="26" />
-              징 <span>Jing</span>
+              Jing <span>징</span>
             </li>
           </ul>
         </div>
@@ -69,81 +85,82 @@
             src="./icons/samulnori2.jpg"
             width="1344"
             height="768"
-            alt="꽹과리·장구·북·징을 연주하며 어깨춤을 추는 사물놀이 연희자 네 명"
+            alt="Four samulnori performers playing kkwaenggwari, janggu, buk, and jing while dancing"
           />
           <figcaption>
-            꽹과리 · 장구 · 북 · 징 — 네 악기가 만드는 하나의 리듬
+            Kkwaenggwari · Janggu · Buk · Jing — four instruments, one rhythm
           </figcaption>
         </figure>
       </section>
-    <figure class="app-preview">
+
+      <figure class="app-preview">
         <img
           src="./icons/samulnori-drumpad.png"
           width="558"
           height="870"
-          alt="꽹과리·장구·북·징 패드와 볼륨·EQ 조절, 녹음 버튼이 있는 사물놀이 드럼패드 화면"
+          alt="Samulnori drum pad screen with kkwaenggwari, janggu, buk, and jing pads, volume and EQ controls, and record buttons"
         />
       </figure>
-  
 
-      <section class="slogan" aria-label="캐치프레이즈">
+      <section class="slogan" aria-label="Catchphrase">
         <p class="eyebrow">Samulnori Finger Drum</p>
         <p class="slogan__line">
-          <span class="slogan__lead">손끝으로,</span>
-          <em>사물놀이 한 판.</em>
+          <span class="slogan__lead">With your fingertips,</span>
+          <em>A samulnori session.</em>
         </p>
         <p class="slogan__sub">
-          <em>신나게 두드리고 녹음하고 공유하세요 </em>
-          <br>
-          <em>Feel the your rhythm with SAMULNORI </em>
-          <br>
-          꽹과리 · 장구 · 북 · 징
+          <em>Play it loud, record it, and share it </em>
+          <br />
+          <em>Feel your rhythm with SAMULNORI </em>
+          <br />
+          Kkwaenggwari · Janggu · Buk · Jing
         </p>
       </section>
 
       <section class="how-to" id="how-to" aria-labelledby="how-to-title">
         <div class="section-head">
           <p class="eyebrow">How to play</p>
-          <h2 id="how-to-title">연주하는 방법</h2>
+          <h2 id="how-to-title">How to Play</h2>
           <p class="section-lede">
-            패드를 두드리는 순간, 네 악기의 소리가 손끝에서 시작됩니다.
-            준비는 필요 없어요. 아래 네 가지만 기억하면 됩니다.
+            The moment you tap a pad, the sound of four instruments begins at
+            your fingertips. No setup needed — just remember these four things.
           </p>
         </div>
 
         <ol class="steps">
           <li class="step">
             <span class="step__num" aria-hidden="true">01</span>
-            <h3>패드를 눌러요</h3>
+            <h3>Tap the pads</h3>
             <p>
-              16개의 패드를 클릭하거나 터치하면 꽹과리·장구·북·징 소리가
-              납니다. 여러 패드를 빠르게 눌러 나만의 장단을 만들어 보세요.
+              Click or touch the 16 pads to play kkwaenggwari, janggu, buk,
+              and jing. Press several pads quickly to create your own rhythm.
             </p>
           </li>
           <li class="step">
             <span class="step__num" aria-hidden="true">02</span>
-            <h3>소리를 다듬어요</h3>
+            <h3>Shape the sound</h3>
             <p>
-              Volume 슬라이더로 크기를, Bass·Mid·Treb EQ로 음색을 조절해
-              원하는 소리를 만드세요. 이어폰으로 들으면 섬세한 소리까지 잘
-              들립니다.
+              Use the Volume slider to adjust the loudness, and the Bass, Mid,
+              and Treb EQ to shape the tone. Listen with headphones to catch
+              every subtle detail.
             </p>
           </li>
           <li class="step">
             <span class="step__num" aria-hidden="true">03</span>
-            <h3>녹음하고 나눠요</h3>
+            <h3>Record and share</h3>
             <p>
-              Record로 연주를 담고 Play로 다시 듣고, Download로 저장하거나
-              Share로 친구에게 바로 보내세요. Link는 이 연주 페이지 주소를
-              복사합니다.
+              Capture your performance with Record, listen back with Play,
+              save it with Download, or send it to friends with Share. Link
+              copies the address of this play page.
             </p>
           </li>
           <li class="step">
             <span class="step__num" aria-hidden="true">04</span>
-            <h3>어디서나 연주해요</h3>
+            <h3>Play anywhere</h3>
             <p>
-              데스크톱·태블릿·휴대폰 모두 지원합니다. 휴대폰을 가로로 돌리면
-              화면이 자동으로 정렬되어 더 넓게 연주할 수 있어요.
+              Works on desktop, tablet, and phone. Turn your phone sideways
+              and the screen rotates automatically so you can play on a wider
+              stage.
             </p>
           </li>
         </ol>
@@ -151,10 +168,10 @@
         <div class="cta-wrap">
           <a class="cta" href="./play.html">
             <span class="cta__glyph" aria-hidden="true">▶</span>
-            연주 시작
+            Start Playing
           </a>
           <p class="cta__hint">
-            마우스 또는 손가락으로 연주해 보세요. 녹음과 공유는 무료입니다.
+            Play with your mouse or fingers. Recording and sharing are free.
           </p>
         </div>
       </section>
@@ -164,16 +181,16 @@
       <div class="site-footer__brand">
         <img src="./icons/3taeguk.png" alt="" width="28" height="28" />
         <div>
-          <strong>사물놀이 · Finger Drum Samulnori</strong>
-          <span>손끝으로 잇는 한국의 리듬</span>
+          <strong>Samulnori · Finger Drum Samulnori</strong>
+          <span>Korean rhythm at your fingertips</span>
         </div>
       </div>
 
       <div class="site-footer__meta">
         <p>
-          음원:
+          Audio:
           <a href="https://www.gugak.go.kr/" target="_blank" rel="noopener"
-            >국립국악원</a
+            >National Gugak Center</a
           >
         </p>
         <p>
@@ -184,9 +201,9 @@
             >GitHub</a
           >
           ·
-          <a href="./play.html">연주 시작</a>
+          <a href="./play.html">Start Playing</a>
         </p>
-        <p>© 2026 Samulnori Finger Drum Pad</p>
+        <p>© 2026 wolfkanglim</p>
       </div>
     </footer>
   </body>

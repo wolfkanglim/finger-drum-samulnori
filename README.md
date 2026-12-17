@@ -16,7 +16,8 @@ Homepage: https://wolfkanglim.github.io/finger-drum-samulnori/
 Drum pad: https://wolfkanglim.github.io/finger-drum-samulnori/play.html
 
 ### Pages
-- `index.html` — homepage: 소개, 연주하는 방법, 연주 시작 버튼
+- `index.html` — English homepage (default)
+- `index-ko.html` — Korean homepage
 - `play.html` — the drum pad app (16 pads, EQ, recording)
 - `home.css` — homepage styles (the app keeps using `styles.css`)
 
